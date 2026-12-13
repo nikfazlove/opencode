@@ -6,13 +6,18 @@ struct RootTabView: View {
     @AppStorage("demoWeekSeeded") private var demoWeekSeeded = false
     @AppStorage("colorsV2Applied") private var colorsV2Applied = false
 
+    @State private var selectedTab = 0
+
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             CalendarView()
+                .tag(0)
                 .tabItem { Label("Календарь", systemImage: "calendar") }
             ChatView()
+                .tag(1)
                 .tabItem { Label("Чат", systemImage: "bubble.left.and.bubble.right") }
             TasksView()
+                .tag(2)
                 .tabItem { Label("Задачи", systemImage: "checklist") }
         }
         .task {
