@@ -23,6 +23,12 @@ enum AgentTools {
                     "note": prop("string", "Заметка или ссылка")
                  ], required: ["title", "start", "end"])),
 
+            tool("delete_event", "Удалить событие из календаря по названию. Если подходят несколько — уточнить время через параметр start.",
+                 parameters: params([
+                    "title": prop("string", "Название события (как в list_events)"),
+                    "start": prop("string", "Начало события для уточнения, yyyy-MM-dd HH:mm (необязательно)")
+                 ], required: ["title"])),
+
             tool("find_free_slots", "Найти свободные окна для дела заданной длительности.",
                  parameters: params([
                     "from": prop("string", "Начало поиска, yyyy-MM-dd HH:mm"),
@@ -105,6 +111,41 @@ enum AgentTools {
                 "category": category?.name ?? "",
                 "conflicts": conflicts
             ])
+
+        case "delete_event":
+            guard let title = str(args["title"]), !title.isEmpty else {
+                return jsonString(["error": "Нужен title"])
+            }
+            let startHint = parseDate(str(args["start"]))
+            let all = (try? context.fetch(FetchDescriptor<EventItem>())) ?? []
+            let lower = title.lowercased()
+            var matches = all.filter { $0.title.lowercased() == lower }
+            if matches.isEmpty { matches = all.filter { $0.title.lowercased().contains(lower) } }
+            if let startHint {
+                let byStart = matches.filter { abs($0.startDate.timeIntervalSince(startHint)) <= 120 }
+                if !byStart.isEmpty { matches = byStart }
+            }
+            if matches.isEmpty {
+                return jsonString(["error": "Событие не найдено", "title": title])
+            }
+            if matches.count > 1 {
+                let candidates = matches
+                    .sorted { $0.startDate < $1.startDate }
+                    .map { ["title": $0.title, "start": fmt($0.startDate), "end": fmt($0.endDate)] }
+                return jsonString([
+                    "error": "Найдено несколько событий — уточните время через параметр start",
+                    "candidates": candidates
+                ])
+            }
+            let event = matches[0]
+            let info: [String: Any] = [
+                "title": event.title,
+                "start": fmt(event.startDate),
+                "end": fmt(event.endDate)
+            ]
+            context.delete(event)
+            try? context.save()
+            return jsonString(["ok": true, "deleted": info])
 
         case "find_free_slots":
             let from = parseDate(str(args["from"])) ?? Date()
