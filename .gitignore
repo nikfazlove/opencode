@@ -2,3 +2,9 @@
 *.log
 .env
 node_modules/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/

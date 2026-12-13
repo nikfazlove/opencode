@@ -1,0 +1,85 @@
+import SwiftUI
+import SwiftData
+
+struct RootTabView: View {
+    @Environment(\.modelContext) private var context
+    @AppStorage("demoWeekSeeded") private var demoWeekSeeded = false
+    @AppStorage("colorsV2Applied") private var colorsV2Applied = false
+
+    var body: some View {
+        TabView {
+            CalendarView()
+                .tabItem { Label("Календарь", systemImage: "calendar") }
+            ChatView()
+                .tabItem { Label("Чат", systemImage: "bubble.left.and.bubble.right") }
+            TasksView()
+                .tabItem { Label("Задачи", systemImage: "checklist") }
+        }
+        .task {
+            seedIfNeeded()
+            applyColorSchemeIfNeeded()
+            seedDemoWeekIfNeeded()
+        }
+    }
+
+    private func seedIfNeeded() {
+        let count = (try? context.fetchCount(FetchDescriptor<Category>())) ?? 0
+        guard count == 0 else { return }
+        for (i, c) in SeedData.categories.enumerated() {
+            context.insert(Category(name: c.name, colorHex: c.colorHex, iconName: c.icon, sortOrder: i))
+        }
+        try? context.save()
+    }
+
+    /// Однократное обновление цветов категорий и выделение событий с женой.
+    private func applyColorSchemeIfNeeded() {
+        guard !colorsV2Applied else { return }
+        let cats = (try? context.fetch(FetchDescriptor<Category>())) ?? []
+
+        let newColors: [String: String] = [
+            "Работа №1": "86EFAC",
+            "Работа №2": "EF4444",
+            "Работа №3": "38BDF8",
+            "Зал": "9CA3AF",
+            "Теннис": "8B5CF6"
+        ]
+        for c in cats {
+            if let hex = newColors[c.name] { c.colorHex = hex }
+        }
+
+        let wifeCategory: Category
+        if let existing = cats.first(where: { $0.name == "Жена" }) {
+            existing.colorHex = "F472B6"
+            wifeCategory = existing
+        } else {
+            let order = (cats.map(\.sortOrder).max() ?? -1) + 1
+            let created = Category(name: "Жена", colorHex: "F472B6", iconName: "heart", sortOrder: order)
+            context.insert(created)
+            wifeCategory = created
+        }
+
+        let events = (try? context.fetch(FetchDescriptor<EventItem>())) ?? []
+        for e in events where e.title.lowercased().contains("жена") {
+            e.category = wifeCategory
+        }
+
+        try? context.save()
+        colorsV2Applied = true
+    }
+
+    private func seedDemoWeekIfNeeded() {
+        guard !demoWeekSeeded else { return }
+        let all = (try? context.fetch(FetchDescriptor<Category>(
+            sortBy: [SortDescriptor(\Category.sortOrder)]
+        ))) ?? []
+        guard !all.isEmpty else { return }
+
+        let thisWeek = Date().startOfWeek()
+        let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: thisWeek) ?? thisWeek
+
+        DemoSchedule.generate(context: context, categories: all, weekStart: thisWeek, isSprintWeek: true)
+        DemoSchedule.generate(context: context, categories: all, weekStart: nextWeek, isSprintWeek: false)
+        try? context.save()
+        demoWeekSeeded = true
+    }
+}
