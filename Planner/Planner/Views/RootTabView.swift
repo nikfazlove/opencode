@@ -3,6 +3,8 @@ import SwiftData
 
 struct RootTabView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \EventItem.startDate) private var events: [EventItem]
     @AppStorage("demoWeekSeeded") private var demoWeekSeeded = false
     @AppStorage("colorsV2Applied") private var colorsV2Applied = false
     @AppStorage("routinesSeeded") private var routinesSeeded = false
@@ -26,6 +28,12 @@ struct RootTabView: View {
             applyColorSchemeIfNeeded()
             seedDemoWeekIfNeeded()
             seedRoutinesIfNeeded()
+            await NotificationService.rescheduleFromDefaults(events: events)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await NotificationService.rescheduleFromDefaults(events: events) }
+            }
         }
     }
 

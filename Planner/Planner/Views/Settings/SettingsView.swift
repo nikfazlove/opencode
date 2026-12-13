@@ -10,6 +10,15 @@ struct SettingsView: View {
     @AppStorage("workHoursEnd") private var workEnd = "18:00"
     @AppStorage("bufferMinutes") private var bufferMinutes = 15
 
+    @AppStorage("notifEnabled") private var notifEnabled = false
+    @AppStorage("reminderMinutes") private var reminderMinutes = 10
+    @AppStorage("morningEnabled") private var morningEnabled = true
+    @AppStorage("morningMinutes") private var morningMinutes = 8 * 60 + 30
+    @AppStorage("eveningEnabled") private var eveningEnabled = true
+    @AppStorage("eveningMinutes") private var eveningMinutes = 21 * 60
+
+    @Query(sort: \EventItem.startDate) private var events: [EventItem]
+
     @State private var apiKey = ""
     @State private var newCategoryName = ""
 
@@ -38,6 +47,24 @@ struct SettingsView: View {
                 Section("Буфер между задачами") {
                     Stepper("\(bufferMinutes) мин", value: $bufferMinutes, in: 0...60, step: 5)
                 }
+                Section("Уведомления") {
+                    Toggle("Напоминать о событиях", isOn: $notifEnabled)
+                        .onChange(of: notifEnabled) { _, on in
+                            if on { Task { await NotificationService.requestAuthorization() } }
+                        }
+                    if notifEnabled {
+                        Stepper("За \(reminderMinutes) мин до начала",
+                                value: $reminderMinutes, in: 5...120, step: 5)
+                    }
+                    Toggle("Утренний брифинг", isOn: $morningEnabled)
+                    if morningEnabled {
+                        DatePicker("Время", selection: morningBinding, displayedComponents: .hourAndMinute)
+                    }
+                    Toggle("Вечерняя рефлексия", isOn: $eveningEnabled)
+                    if eveningEnabled {
+                        DatePicker("Время", selection: eveningBinding, displayedComponents: .hourAndMinute)
+                    }
+                }
                 Section {
                     SecureField("DeepSeek API-ключ (sk-…)", text: $apiKey)
                         .onChange(of: apiKey) { _, newValue in
@@ -59,7 +86,38 @@ struct SettingsView: View {
             .onAppear {
                 apiKey = KeychainService.read(key: "deepseekAPIKey") ?? ""
             }
+            .onDisappear {
+                Task { await NotificationService.rescheduleFromDefaults(events: events) }
+            }
         }
+    }
+
+    private var morningBinding: Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.date(bySettingHour: morningMinutes / 60,
+                                      minute: morningMinutes % 60,
+                                      second: 0, of: Date()) ?? Date()
+            },
+            set: { newDate in
+                let c = Calendar.current.dateComponents([.hour, .minute], from: newDate)
+                morningMinutes = (c.hour ?? 8) * 60 + (c.minute ?? 30)
+            }
+        )
+    }
+
+    private var eveningBinding: Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.date(bySettingHour: eveningMinutes / 60,
+                                      minute: eveningMinutes % 60,
+                                      second: 0, of: Date()) ?? Date()
+            },
+            set: { newDate in
+                let c = Calendar.current.dateComponents([.hour, .minute], from: newDate)
+                eveningMinutes = (c.hour ?? 21) * 60 + (c.minute ?? 0)
+            }
+        )
     }
 
     private func addCategory() {

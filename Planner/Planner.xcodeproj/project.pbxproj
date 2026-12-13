@@ -31,6 +31,7 @@
 		91D3D9B4FE700A2230246DCA /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541CCB94BB0B590A7574FCB4 /* Enums.swift */; };
 		AC950040F299B69ECC5028AD /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = F782C12A55561DC13DEC85D2 /* Category.swift */; };
 		B44ED588FA47CCA534C20F02 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05E17817344EA2BE7D2CDF9 /* TasksView.swift */; };
+		B4770A5FA64E26ACEAF0FC4A /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9656427B5D07F8E69C00B57 /* NotificationService.swift */; };
 		BB4CB19D22AD9CDE1471D557 /* AgentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8706EE26D3D1ED3A96A7EB91 /* AgentService.swift */; };
 		C0825F66207059B2F04D94E2 /* DeepSeekService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36269CEE94A31D5F8AF3CDB9 /* DeepSeekService.swift */; };
 		C5AC48791AFA063CD8294459 /* Book.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF60C1CCCA9A59AC33EBFC66 /* Book.swift */; };
@@ -74,6 +75,7 @@
 		CDE713A79C68F72E0B9DFC57 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		D5981AAF9D3986704E921C55 /* DemoSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSchedule.swift; sourceTree = "<group>"; };
 		E8117CD4A62FE10CC6760188 /* EventItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventItem.swift; sourceTree = "<group>"; };
+		E9656427B5D07F8E69C00B57 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		EED84978890594A2D1219F28 /* PlannerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerApp.swift; sourceTree = "<group>"; };
 		EF60C1CCCA9A59AC33EBFC66 /* Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
 		F782C12A55561DC13DEC85D2 /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
@@ -174,6 +176,7 @@
 				AD458EAF2E42882E0207DE02 /* AgentTools.swift */,
 				36269CEE94A31D5F8AF3CDB9 /* DeepSeekService.swift */,
 				0642454969FDFC59C98A7B8A /* KeychainService.swift */,
+				E9656427B5D07F8E69C00B57 /* NotificationService.swift */,
 				AF6775DF74CA1A17048EB5D2 /* RoutineScheduler.swift */,
 				8A48DB4317B256E38E98EBD1 /* SchedulingEngine.swift */,
 				4339870F85C6349A87B1D1DE /* SpeechRecognizer.swift */,
@@ -277,6 +280,7 @@
 				084553EB21C6D51A539A8FBF /* EventEditorView.swift in Sources */,
 				3A83250C0B599C1771974DDE /* EventItem.swift in Sources */,
 				FDB9B6A1CA8D60295B096F68 /* KeychainService.swift in Sources */,
+				B4770A5FA64E26ACEAF0FC4A /* NotificationService.swift in Sources */,
 				14FAE55EECA0F0D5120E22F9 /* PlannerApp.swift in Sources */,
 				323B7F70ABA241517958D990 /* RootTabView.swift in Sources */,
 				038667DBC2C47BA72ADCB922 /* Routine.swift in Sources */,
