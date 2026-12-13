@@ -7,13 +7,24 @@ struct ChatView: View {
     @State private var input = ""
     @State private var isWorking = false
     @State private var hasKey = true
+    @StateObject private var speech = SpeechRecognizer()
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 messageList
+                if let err = speech.errorText {
+                    Text(err)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
+                }
                 Divider()
                 inputBar
+            }
+            .onChange(of: speech.transcript) { _, newValue in
+                if !newValue.isEmpty { input = newValue }
             }
             .navigationTitle("Чат")
             .navigationBarTitleDisplayMode(.inline)
@@ -96,11 +107,21 @@ struct ChatView: View {
 
     private var inputBar: some View {
         HStack(spacing: 8) {
-            TextField("Сообщение…", text: $input, axis: .vertical)
+            Button {
+                speech.toggle()
+            } label: {
+                Image(systemName: speech.isRecording ? "mic.fill" : "mic")
+                    .font(.title2)
+                    .foregroundStyle(speech.isRecording ? Color.red : Color.accentColor)
+            }
+            .disabled(isWorking)
+
+            TextField(speech.isRecording ? "Говорите…" : "Сообщение…", text: $input, axis: .vertical)
                 .lineLimit(1...4)
                 .padding(10)
                 .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
                 .disabled(isWorking)
+
             Button {
                 send()
             } label: {

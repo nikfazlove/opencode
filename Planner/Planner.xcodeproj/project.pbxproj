@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0119A8F062270A628937F16C /* AgentTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD458EAF2E42882E0207DE02 /* AgentTools.swift */; };
 		038667DBC2C47BA72ADCB922 /* Routine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0985349C938053C818A95D28 /* Routine.swift */; };
+		03F12F5467D8B3B9CF304398 /* SpeechRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4339870F85C6349A87B1D1DE /* SpeechRecognizer.swift */; };
 		073ABA5A2E65C65494323FC5 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55FD07397D1547EFDB40E2E /* ChatMessage.swift */; };
 		084553EB21C6D51A539A8FBF /* EventEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4831DB9F01779D18DF8B9D26 /* EventEditorView.swift */; };
 		0E36062927240DC3ED218A77 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C55A5E922DE1AED53BB55FAA /* CalendarView.swift */; };
@@ -43,6 +44,7 @@
 		0985349C938053C818A95D28 /* Routine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routine.swift; sourceTree = "<group>"; };
 		25F372FC46C95AE67A967411 /* TaskEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditorView.swift; sourceTree = "<group>"; };
 		36269CEE94A31D5F8AF3CDB9 /* DeepSeekService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSeekService.swift; sourceTree = "<group>"; };
+		4339870F85C6349A87B1D1DE /* SpeechRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognizer.swift; sourceTree = "<group>"; };
 		4831DB9F01779D18DF8B9D26 /* EventEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventEditorView.swift; sourceTree = "<group>"; };
 		4F67B34243E6FB469BBDE9B2 /* Planner.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Planner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		541CCB94BB0B590A7574FCB4 /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
@@ -167,6 +169,7 @@
 				36269CEE94A31D5F8AF3CDB9 /* DeepSeekService.swift */,
 				0642454969FDFC59C98A7B8A /* KeychainService.swift */,
 				8A48DB4317B256E38E98EBD1 /* SchedulingEngine.swift */,
+				4339870F85C6349A87B1D1DE /* SpeechRecognizer.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -270,6 +273,7 @@
 				45FCDF82F8DB7215AAD6144E /* SchedulingEngine.swift in Sources */,
 				E1B16DA0F0E917CDC28C23E7 /* SeedData.swift in Sources */,
 				DB79D1E23D53273A3516B373 /* SettingsView.swift in Sources */,
+				03F12F5467D8B3B9CF304398 /* SpeechRecognizer.swift in Sources */,
 				79CDC8444150FF7C1D61DBD1 /* TaskEditorView.swift in Sources */,
 				CCBE81154AE5235FE9400DBC /* TaskItem.swift in Sources */,
 				B44ED588FA47CCA534C20F02 /* TasksView.swift in Sources */,
