@@ -11,14 +11,13 @@ struct TasksView: View {
                 Section("Входящие") { taskRows(for: .inbox) }
                 Section("В графике") { taskRows(for: .scheduled) }
                 Section("Готово") { taskRows(for: .done) }
-            }
-            .overlay {
-                if tasks.isEmpty {
-                    ContentUnavailableView(
-                        "Задач пока нет",
-                        systemImage: "checklist",
-                        description: Text("Добавьте задачу кнопкой «+».")
-                    )
+                Section {
+                    NavigationLink { RoutinesView() } label: {
+                        Label("Рутины", systemImage: "repeat")
+                    }
+                    NavigationLink { BooksView() } label: {
+                        Label("Книги", systemImage: "book")
+                    }
                 }
             }
             .navigationTitle("Задачи")

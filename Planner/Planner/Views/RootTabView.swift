@@ -5,6 +5,7 @@ struct RootTabView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("demoWeekSeeded") private var demoWeekSeeded = false
     @AppStorage("colorsV2Applied") private var colorsV2Applied = false
+    @AppStorage("routinesSeeded") private var routinesSeeded = false
 
     @State private var selectedTab = 0
 
@@ -24,6 +25,7 @@ struct RootTabView: View {
             seedIfNeeded()
             applyColorSchemeIfNeeded()
             seedDemoWeekIfNeeded()
+            seedRoutinesIfNeeded()
         }
     }
 
@@ -86,5 +88,31 @@ struct RootTabView: View {
         DemoSchedule.generate(context: context, categories: all, weekStart: nextWeek, isSprintWeek: false)
         try? context.save()
         demoWeekSeeded = true
+    }
+
+    private func seedRoutinesIfNeeded() {
+        guard !routinesSeeded else { return }
+        routinesSeeded = true
+        let count = (try? context.fetchCount(FetchDescriptor<Routine>())) ?? 0
+        guard count == 0 else { return }
+        let cats = (try? context.fetch(FetchDescriptor<Category>())) ?? []
+        func cat(_ name: String) -> Category? { cats.first { $0.name == name } }
+
+        let routines = [
+            Routine(title: "Зал", category: cat("Зал"), durationMinutes: 75,
+                    recurrence: "weekly:1,3", windowStartMinutes: 18 * 60, windowEndMinutes: 20 * 60),
+            Routine(title: "Теннис", category: cat("Теннис"), durationMinutes: 120,
+                    recurrence: "weekly:6", windowStartMinutes: 12 * 60, windowEndMinutes: 15 * 60),
+            Routine(title: "Посуда", category: cat("Дом"), durationMinutes: 20,
+                    recurrence: "weekly:1,2,3,4,5,6,7", windowStartMinutes: 21 * 60 + 30, windowEndMinutes: 22 * 60 + 30),
+            Routine(title: "Стирка", category: cat("Дом"), durationMinutes: 10,
+                    recurrence: "weekly:1,4", windowStartMinutes: 20 * 60, windowEndMinutes: 22 * 60),
+            Routine(title: "Пылесос", category: cat("Дом"), durationMinutes: 30,
+                    recurrence: "weekly:6", windowStartMinutes: 10 * 60, windowEndMinutes: 14 * 60),
+            Routine(title: "Чтение", category: cat("Чтение"), durationMinutes: 60,
+                    recurrence: "weekly:1,2,3,4,5", windowStartMinutes: 20 * 60, windowEndMinutes: 22 * 60)
+        ]
+        for r in routines { context.insert(r) }
+        try? context.save()
     }
 }

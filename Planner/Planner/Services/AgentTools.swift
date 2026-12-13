@@ -67,7 +67,19 @@ enum AgentTools {
                         "type": .string("string"),
                         "enum": .array([.string("low"), .string("medium"), .string("high")])
                     ])
-                 ], required: ["title"]))
+                 ], required: ["title"])),
+
+            tool("list_routines", "Список рутин (повторяющихся дел: зал, теннис, посуда и т.п.).",
+                 parameters: params([:], required: [])),
+
+            tool("apply_routine", "Разложить рутину на неделю в календарь (создать события на её дни в свободные слоты окна).",
+                 parameters: params([
+                    "title": prop("string", "Название рутины"),
+                    "week_start": prop("string", "Понедельник недели, yyyy-MM-dd (по умолчанию текущая)")
+                 ], required: ["title"])),
+
+            tool("list_books", "Список книг с прогрессом чтения.",
+                 parameters: params([:], required: []))
         ]
     }
 
@@ -201,6 +213,40 @@ enum AgentTools {
             context.insert(task)
             try? context.save()
             return jsonString(["ok": true, "title": title])
+
+        case "list_routines":
+            let routines = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+            let names = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+            let arr = routines.map { r -> [String: Any] in
+                let days = RoutineScheduler.weekdays(from: r.recurrence)
+                    .compactMap { (1...7).contains($0) ? names[$0 - 1] : nil }
+                let start = String(format: "%02d:%02d", r.windowStartMinutes / 60, r.windowStartMinutes % 60)
+                let end = String(format: "%02d:%02d", r.windowEndMinutes / 60, r.windowEndMinutes % 60)
+                return ["title": r.title, "days": days, "duration_minutes": r.durationMinutes,
+                        "window": "\(start)–\(end)", "category": r.category?.name ?? ""]
+            }
+            return jsonString(["routines": arr])
+
+        case "apply_routine":
+            guard let title = str(args["title"]), !title.isEmpty else {
+                return jsonString(["error": "Нужен title"])
+            }
+            let routines = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+            guard let routine = routines.first(where: { $0.title.lowercased() == title.lowercased() }) else {
+                return jsonString(["error": "Рутина не найдена", "title": title])
+            }
+            let week = (parseDate(str(args["week_start"])) ?? Date()).startOfWeek()
+            let count = RoutineScheduler.apply(routine: routine, weekStart: week, context: context)
+            return jsonString(["ok": true, "created": count, "week_start": fmt(week)])
+
+        case "list_books":
+            let books = (try? context.fetch(FetchDescriptor<Book>())) ?? []
+            let arr = books.map { b -> [String: Any] in
+                ["title": b.title, "author": b.author ?? "",
+                 "current_page": b.currentPage, "total_pages": b.totalPages ?? 0,
+                 "goal_minutes_per_day": b.goalMinutesPerDay]
+            }
+            return jsonString(["books": arr])
 
         default:
             return jsonString(["error": "Неизвестный инструмент: \(name)"])
