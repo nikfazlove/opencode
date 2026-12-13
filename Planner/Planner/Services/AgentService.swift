@@ -19,11 +19,14 @@ enum AgentService {
         messages.append(.user(userText))
 
         let tools = AgentTools.definitions
+        var calledTool = false
+        var nudges = 0
 
         for _ in 0..<maxIterations {
             let response = try await service.chat(messages: messages, tools: tools)
 
             if let calls = response.tool_calls, !calls.isEmpty {
+                calledTool = true
                 messages.append(response)
                 for call in calls {
                     let result = AgentTools.execute(name: call.function.name,
@@ -35,10 +38,25 @@ enum AgentService {
             }
 
             let text = (response.content ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
+            // Защита от «выдуманного успеха»: модель заявила о действии, но не вызвала инструмент.
+            if !calledTool && nudges < 1 && Self.claimsAction(text) {
+                nudges += 1
+                messages.append(response)
+                messages.append(.user("Ты не вызвал инструмент. Выполни действие через create_event или delete_event и подтверди только после успешного результата (\"ok\": true)."))
+                continue
+            }
+
             return text.isEmpty ? "Готово." : text
         }
 
         return "Не удалось завершить запрос за отведённое число шагов. Попробуйте переформулировать."
+    }
+
+    private static func claimsAction(_ text: String) -> Bool {
+        let t = text.lowercased()
+        let verbs = ["поставил", "создал", "удалил", "записал", "добавил", "запланировал", "забронировал"]
+        return verbs.contains { t.contains($0) }
     }
 
     // MARK: - Системный промпт
@@ -70,6 +88,8 @@ enum AgentService {
         - Вечером семейные дела (занятия жены), есть домашние дела и чтение.
 
         Правила:
+        - Действия (создать/удалить событие или задачу) выполняй ТОЛЬКО через вызов инструментов.
+        - КРИТИЧЕСКИ ВАЖНО: никогда не пиши «поставил / создал / удалил / готово», если ты фактически не вызвал соответствующий инструмент и не получил в ответе "ok": true. Если инструмент вернул ошибку или конфликт — честно сообщи об этом.
         - Для чтения и создания событий используй инструменты. Не выдумывай данные.
         - Если просят запланировать дело без точного времени — найди свободный слот (find_free_slots) и создай событие (create_event).
         - После действия коротко подтверди, что сделал, с датой и временем.

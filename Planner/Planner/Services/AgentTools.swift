@@ -75,6 +75,13 @@ enum AgentTools {
 
     @MainActor
     static func execute(name: String, arguments: String, context: ModelContext) -> String {
+        let result = runTool(name: name, arguments: arguments, context: context)
+        NSLog("TOOLDBG %@ args=%@ => %@", name, arguments, String(result.prefix(600)))
+        return result
+    }
+
+    @MainActor
+    private static func runTool(name: String, arguments: String, context: ModelContext) -> String {
         let args = (try? JSONSerialization.jsonObject(with: Data(arguments.utf8))) as? [String: Any] ?? [:]
 
         switch name {
@@ -237,19 +244,38 @@ enum AgentTools {
     }
 
     static func parseDate(_ s: String?) -> Date? {
-        guard let s, !s.isEmpty else { return nil }
-        let formats = ["yyyy-MM-dd HH:mm", "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd", "dd.MM.yyyy HH:mm"]
-        for f in formats {
-            let df = DateFormatter()
-            df.locale = Locale(identifier: "en_US_POSIX")
-            df.timeZone = .current
-            df.dateFormat = f
-            if let d = df.date(from: s) { return d }
+        guard let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        let variants = [raw,
+                        raw.replacingOccurrences(of: "T", with: " "),
+                        raw.replacingOccurrences(of: "Z", with: "")]
+        let formats = [
+            "yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss",
+            "dd.MM.yyyy HH:mm", "dd.MM.yyyy",
+            "dd.MM HH:mm", "d.MM HH:mm",
+            "yyyy-MM-dd"
+        ]
+        for v in variants {
+            for f in formats {
+                let df = DateFormatter()
+                df.locale = Locale(identifier: "en_US_POSIX")
+                df.timeZone = .current
+                df.dateFormat = f
+                df.isLenient = true
+                if let d = df.date(from: v) { return d }
+            }
         }
         let iso = ISO8601DateFormatter()
-        if let d = iso.date(from: s) { return d }
+        if let d = iso.date(from: raw) { return d }
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return iso.date(from: s)
+        if let d = iso.date(from: raw) { return d }
+        // Последняя попытка — распознать дату/время естественным образом.
+        if let det = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue),
+           let m = det.firstMatch(in: raw, options: [], range: NSRange(raw.startIndex..., in: raw)),
+           let d = m.date {
+            return d
+        }
+        return nil
     }
 
     private static let localFormatter: DateFormatter = {
