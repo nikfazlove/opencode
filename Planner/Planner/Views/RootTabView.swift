@@ -9,10 +9,10 @@ struct RootTabView: View {
     @AppStorage("colorsV2Applied") private var colorsV2Applied = false
     @AppStorage("routinesSeeded") private var routinesSeeded = false
 
-    @State private var selectedTab = 0
+    @StateObject private var router = AppRouter.shared
 
     var body: some View {
-        TabView(selection: $selectedTab) {
+        TabView(selection: $router.selectedTab) {
             CalendarView()
                 .tag(0)
                 .tabItem { Label("Календарь", systemImage: "calendar") }
@@ -29,12 +29,32 @@ struct RootTabView: View {
             seedDemoWeekIfNeeded()
             seedRoutinesIfNeeded()
             await NotificationService.rescheduleFromDefaults(events: events)
+            handlePendingPrompt()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await NotificationService.rescheduleFromDefaults(events: events) }
             }
         }
+        .onChange(of: router.pendingChatPrompt) { _, _ in
+            handlePendingPrompt()
+        }
+    }
+
+    private func handlePendingPrompt() {
+        guard let prompt = router.pendingChatPrompt else { return }
+        router.pendingChatPrompt = nil
+        let text: String
+        switch prompt {
+        case "morning":
+            text = "Доброе утро! Готов распланировать день. Что сегодня в приоритете? И по еде — готовить сегодня или есть готовая?"
+        case "evening":
+            text = "Давай подведём итоги дня. Что удалось закрыть, а что перенесём на завтра?"
+        default:
+            return
+        }
+        context.insert(ChatMessage(role: "assistant", content: text))
+        try? context.save()
     }
 
     private func seedIfNeeded() {
