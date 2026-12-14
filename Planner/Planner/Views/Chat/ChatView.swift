@@ -8,6 +8,7 @@ struct ChatView: View {
     @State private var isWorking = false
     @State private var hasKey = true
     @StateObject private var speech = SpeechRecognizer()
+    @FocusState private var inputFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -37,6 +38,10 @@ struct ChatView: View {
                         Image(systemName: "trash")
                     }
                     .disabled(messages.isEmpty || isWorking)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Готово") { inputFocused = false }
                 }
             }
         }
@@ -68,6 +73,8 @@ struct ChatView: View {
                 }
                 .padding()
             }
+            .scrollDismissesKeyboard(.interactively)
+            .simultaneousGesture(TapGesture().onEnded { inputFocused = false })
             .onChange(of: messages.count) { _, _ in scrollToBottom(proxy) }
             .onChange(of: isWorking) { _, _ in scrollToBottom(proxy) }
         }
@@ -121,6 +128,7 @@ struct ChatView: View {
                 .padding(10)
                 .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
                 .disabled(isWorking)
+                .focused($inputFocused)
 
             Button {
                 send()
